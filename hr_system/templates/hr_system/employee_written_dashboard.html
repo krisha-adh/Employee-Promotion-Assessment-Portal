@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Written Marks{% endblock %}
+
+{% block content %}
+<style>
+  /* Container for the content box */
+  .container {
+    max-width: 800px;
+    margin: 40px auto;
+    padding: 30px;
+    background: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    font-family: Arial, sans-serif;
+  }
+
+  /* Heading style */
+  .container h2 {
+    text-align: center;
+    margin-bottom: 20px;
+  }
+
+  /* Status message styles */
+  .status-message {
+    font-size: 16px;
+    margin-top: 10px;
+  }
+
+  .status-passed {
+    color: green;
+  }
+
+  .status-failed {
+    color: red;
+  }
+
+  .status-pending {
+    color: gray;
+  }
+
+  /* Marks list */
+  ul.marks-list {
+    list-style: none;
+    padding: 0;
+    font-size: 16px;
+    margin-top: 10px;
+  }
+
+  ul.marks-list li {
+    margin-bottom: 10px;
+  }
+</style>
+
+<div class="container">
+  <h2>Written Test Status</h2>
+
+  <!-- Show status message based on test result -->
+  {% if status == "passed" %}
+    <p class="status-message status-passed">✅ You passed the written test.</p>
+  {% elif status == "failed" %}
+    <p class="status-message status-failed">❌ You failed the written test.</p>
+  {% else %}
+    <p class="status-message status-pending">You have not attempted the written test yet.</p>
+  {% endif %}
+
+  <!-- Show marks if available -->
+  {% if marks %}
+    <ul class="marks-list">
+      <li><strong>Written Score:</strong> {{ marks.written_test }}</li>
+    </ul>
+  {% endif %}
+</div>
+{% endblock %}

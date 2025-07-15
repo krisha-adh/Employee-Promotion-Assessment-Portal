@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}Interview Marks{% endblock %}
+
+{% block content %}
+<style>
+  /* Container for the interview status box */
+  .interview-status-container {
+    max-width: 800px;
+    margin: 40px auto;
+    padding: 30px;
+    background: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    font-family: Arial, sans-serif;
+  }
+
+  /* Title styling */
+  .interview-status-container h2 {
+    text-align: center;
+    margin-bottom: 20px;
+  }
+
+  /* Paragraph text styles for different statuses */
+  .status-pending {
+    color: orange;
+    font-size: 16px;
+  }
+
+  .status-info {
+    color: #333;
+    font-size: 16px;
+  }
+
+  .status-error {
+    color: red;
+    font-size: 16px;
+  }
+
+  /* List styling */
+  .interview-status-container ul {
+    list-style: none;
+    padding: 0;
+    font-size: 16px;
+  }
+
+  /* Spacing for list items */
+  .interview-status-container li {
+    margin-bottom: 10px;
+  }
+
+  /* Passed status */
+  .passed-text {
+    color: green;
+    font-weight: bold;
+  }
+
+  /* Failed status */
+  .failed-text {
+    color: red;
+    font-weight: bold;
+  }
+</style>
+
+<div class="interview-status-container">
+  <h2>Interview Status</h2>
+
+  {% if status == "pending" %}
+    <p class="status-pending">⚠️ Your interview marks are pending.</p>
+
+  {% elif status == "completed" %}
+    <p class="status-info">Your interview marks have been recorded.</p>
+    <ul>
+      <li><strong>Interview Score:</strong> {{ marks.interview }}</li>
+      <li>
+        <strong>Status:</strong>
+        {% if marks.interview >= 40 %}
+          <span class="passed-text">✅ You have passed the interview.</span>
+        {% else %}
+          <span class="failed-text">❌ You have failed the interview.</span>
+        {% endif %}
+      </li>
+    </ul>
+
+  {% elif status == "not_eligible" %}
+    <p class="status-error">❌ You were not eligible for interview due to failing the written test.</p>
+  {% endif %}
+</div>
+{% endblock %}

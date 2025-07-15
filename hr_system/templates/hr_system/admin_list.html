@@ -1,0 +1,198 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Users List{% endblock %}
+
+{% block content %}
+<style>
+  /* Main page heading */
+  h1 {
+    text-align: left;
+    color: #0b4ea2;
+    margin: 30px 20px 10px;
+    font-size: 35px;
+  }
+
+  /* Message box for success or info messages */
+  .message {
+    background-color: #dff0d8;
+    padding: 12px;
+    border-left: 6px solid #3c763d;
+    max-width: 700px;
+    margin: 20px auto;
+    border-radius: 5px;
+    color: black;
+  }
+
+  /* Table container with spacing and border */
+  table.admin-table {
+    width: 100%;
+    margin: 30px 0;
+    border-collapse: separate;
+    border-spacing: 0;
+    background-color: #ffffff;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    overflow: hidden;
+    color: black;
+    table-layout: fixed;
+    font-size: 14px;
+  }
+
+  /* Table header styles */
+  .admin-table thead {
+    background-color: #8BC53F;
+    color: white;
+  }
+
+  /* Cells padding and borders */
+  .admin-table th,
+  .admin-table td {
+    padding: 10px 12px;
+    text-align: center;
+    border-right: 1px solid #ddd;
+    border-bottom: 1px solid #ddd;
+    word-wrap: break-word;
+  }
+
+  /* Remove right border on last columns */
+  .admin-table th:last-child,
+  .admin-table td:last-child {
+    border-right: none;
+  }
+
+  /* Remove bottom border on last row */
+  .admin-table tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  /* Bold font for headers */
+  .admin-table th {
+    font-weight: 600;
+  }
+
+  /* Zebra stripe for even rows */
+  .admin-table tbody tr:nth-child(even) {
+    background-color: #f9f9f9;
+  }
+
+  /* Hover highlight for rows */
+  .admin-table tbody tr:hover {
+    background-color: #f1f1f1;
+  }
+
+  /* Container for action buttons */
+  .actions {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: nowrap;
+    font-size: 13px;
+  }
+
+  /* Delete button styles */
+  .delete-btn {
+    background-color: #dc3545;
+    color: white;
+    padding: 6px 12px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 13px;
+    transition: background-color 0.2s ease;
+  }
+
+  /* Delete button hover effect */
+  .delete-btn:hover {
+    background-color: #c82333;
+  }
+
+  /* Text styling for current logged in user row */
+  .current-user {
+    font-style: italic;
+    color: #888;
+  }
+
+  /* Back link styling */
+  .back-link {
+    display: inline-block;
+    margin-top: 20px;
+    text-decoration: none;
+    background-color: #1251a0;
+    color: white;
+    padding: 8px 14px;
+    border-radius: 6px;
+    font-size: 14px;
+    transition: background-color 0.2s ease;
+  }
+
+  /* Back link hover effect */
+  .back-link:hover {
+    background-color: #09418a;
+  }
+
+  /* Container wrapper for layout and padding */
+  .container-wrapper {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 20px;
+  }
+
+  /* Make the delete form inline-block instead of inline style */
+  form.delete-form {
+    display: inline-block;
+    margin: 0;
+  }
+</style>
+
+<div class="container-wrapper">
+  <h1>Admin Users 👥</h1>
+
+  <!-- Display messages -->
+  {% if messages %}
+    {% for message in messages %}
+      <div class="message">{{ message }}</div>
+    {% endfor %}
+  {% endif %}
+
+  <!-- Admins table -->
+  <table class="admin-table">
+    <thead>
+      <tr>
+        <th>Username</th>
+        <th>Email</th>
+        <th>Super Admin</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for admin in admins %}
+      <tr>
+        <td>{{ admin.username }}</td>
+        <td>{{ admin.email }}</td>
+        <td>{% if admin.is_superuser %}✅{% else %}❌{% endif %}</td>
+        <td>
+          <div class="actions">
+            {% if admin != request.user %}
+            <!-- Delete admin form -->
+            <form method="POST" action="{% url 'hr_system:delete_admin' admin.id %}" class="delete-form">
+              {% csrf_token %}
+              <button type="submit" class="delete-btn" onclick="return confirm('Are you sure you want to delete this admin?');">🗑️ Delete</button>
+            </form>
+            {% else %}
+            <!-- Highlight current user -->
+            <span class="current-user">Current User</span>
+            {% endif %}
+          </div>
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="4" style="padding: 20px; text-align: center;">No admin users found.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <!-- Back to dashboard link -->
+  <a href="{% url 'hr_system:admin_dashboard' %}" class="back-link">← Back to Dashboard</a>
+</div>
+{% endblock %}

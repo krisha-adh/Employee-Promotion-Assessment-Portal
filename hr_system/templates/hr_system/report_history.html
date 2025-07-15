@@ -1,0 +1,281 @@
+{% extends "base.html" %}
+{% block title %}Archived Reports{% endblock %}
+
+{% block content %}
+<style>
+  .archived-wrapper {
+    width: 100%;
+    padding: 20px;
+    background: #fafafa;
+    font-family: Arial, sans-serif;
+  }
+
+  .header-section {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-bottom: 30px;
+  }
+
+  .archived-title {
+    color: #1251a0;
+    font-size: 35px;
+    font-weight: bold;
+    margin: 0;
+  }
+
+  .search-form form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    justify-content: flex-end;
+  }
+
+  .search-form input,
+  .search-form button,
+  .search-form a {
+    padding: 6px 10px;
+    font-size: 14px;
+    border-radius: 5px;
+    border: 1px solid #ccc;
+  }
+
+  .search-form button {
+    background-color: #1251a0;
+    color: white;
+    border: none;
+  }
+
+  .search-form a {
+    background-color: #ccc;
+    color: black;
+    text-decoration: none;
+  }
+
+  .message-list {
+    margin-bottom: 20px;
+    color: green;
+  }
+
+  .report-block {
+    margin-top: 30px;
+    padding-bottom: 30px;
+    border-bottom: 1px solid #ddd;
+  }
+
+  .report-header {
+    background-color: #8BC53F;
+    color: white;
+    padding: 15px 20px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+  }
+
+  .report-header h3 {
+    margin: 0;
+    font-size: 18px;
+  }
+
+  .report-header h4 {
+    margin: 5px 0 0;
+    font-weight: normal;
+    font-size: 13px;
+  }
+
+  .report-actions {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    margin-top: 10px;
+  }
+
+  .btn-action {
+    padding: 6px 12px;
+    font-size: 14px;
+    border-radius: 4px;
+    text-decoration: none;
+    font-weight: bold;
+  }
+
+  .btn-download {
+    background-color: #ffffff;
+    color: #1251a0;
+    border: 1px solid #1251a0;
+  }
+
+  .btn-delete {
+    background-color: #dc3545;
+    color: white;
+    border: none;
+  }
+
+  .report-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+    font-size: 14px;
+  }
+
+  .report-table th {
+    background-color: #1251a0;
+    color: white;
+    text-align: left;
+    padding: 10px;
+    border: 1px solid #ccc;
+  }
+
+  .report-table td {
+    background-color: #ffffff;
+    padding: 8px;
+    border: 1px solid #ccc;
+    text-align: left;
+  }
+
+  .no-reports {
+    text-align: center;
+    font-size: 14px;
+  }
+
+  .empty-batch {
+    margin-top: 10px;
+  }
+
+  /* Outer & Inner Pagination Buttons */
+.pagination-outer a,
+.pagination-inner a,
+.pagination-button {
+  display: inline-block;
+  padding: 6px 12px;
+  margin: 5px;
+  background-color: #1251a0;
+  color: white;
+  border-radius: 4px;
+  text-decoration: none;
+  font-size: 14px;
+}
+
+.pagination-outer a:hover,
+.pagination-inner a:hover {
+  background-color: #083b7a;
+}
+
+</style>
+
+<div class="archived-wrapper">
+
+  <!-- 🔷 Header Section -->
+  <div class="header-section">
+    <h1 class="archived-title">📋 Archived Reports</h1>
+    <div class="search-form">
+      <form method="get">
+        <input type="text" name="name" placeholder="Search by Report Name" value="{{ request.GET.name }}">
+        <input type="date" name="date" value="{{ request.GET.date }}">
+        <button type="submit">Search</button>
+        <a href="{% url 'hr_system:report_history' %}">Reset</a>
+      </form>
+    </div>
+  </div>
+
+  {% if messages %}
+    <ul class="message-list">
+      {% for message in messages %}
+        <li>{{ message }}</li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+
+  {% if page_obj %}
+    {% for report in page_obj %}
+      <div class="report-block">
+        <div class="report-header">
+          <div>
+            <h3>📁 Report Name: {{ report.name }}
+              <a href="{% url 'hr_system:report_detail' report.id %}">{{ report.name }}</a>
+            </h3>
+            </h3>
+            <h4>🗓️ Archived on: {{ report.generated_at|date:"Y-m-d H:i" }}</h4>
+          </div>
+
+          <div class="report-actions">
+            <a href="{% url 'hr_system:download_report' report.id %}" class="btn-action btn-download">⬇️ Download</a>
+            {% if user.is_superuser %}
+              <form method="post" action="{% url 'hr_system:delete_report' report.id %}" onsubmit="return confirm('Are you sure you want to delete this report?');">
+                {% csrf_token %}
+                <button type="submit" class="btn-action btn-delete">🗑️ Delete Report</button>
+              </form>
+            {% endif %}
+          </div>
+        </div>
+
+        {% with employees=report.archived_employees.all %}
+          {% if employees %}
+            <table class="report-table">
+              <thead>
+                <tr>
+                  <th>Username</th>
+                  <th>Employee ID</th>
+                  <th>Department</th>
+                  <th>Applied Role</th>
+                  <th>Written</th>
+                  <th>Interview</th>
+                  <th>Total</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for emp in employees|slice:":10" %}
+                  <tr>
+                    <td>{{ emp.username }}</td>
+                    <td>{{ emp.employee_id }}</td>
+                    <td>{{ emp.department }}</td>
+                    <td>{{ emp.applied_role }}</td>
+                    <td>{{ emp.written_test|default:"N/A" }}</td>
+                    <td>{{ emp.interview|default:"N/A" }}</td>
+                    <td>{{ emp.total_score|default:"N/A" }}</td>
+                    <td>
+                      {% if emp.written_test|default:0 > 40 and emp.interview|default:0 > 40 %}
+                        ✅ Passed
+                      {% else %}
+                        ❌ Failed
+                      {% endif %}
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+
+            {% if employees|length > 10 %}
+              <div class="pagination-inner">
+                <p style="margin-top: 10px; font-size: 13px;">Only first 10 employees shown.</p>
+              </div>
+            {% endif %}
+          {% else %}
+            <p class="empty-batch">No employees archived in this batch.</p>
+          {% endif %}
+        {% endwith %}
+      </div>
+    {% endfor %}
+
+    <!-- 🔽 Outer Pagination for Reports -->
+    <div class="pagination-outer" style="margin-top: 30px; text-align: center;">
+      {% if page_obj.has_previous %}
+        <a href="?page={{ page_obj.previous_page_number }}&name={{ request.GET.name }}&date={{ request.GET.date }}" class="pagination-button">« Prev</a>
+      {% endif %}
+
+      <span style="margin: 0 10px;">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+
+      {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}&name={{ request.GET.name }}&date={{ request.GET.date }}" class="pagination-button">Next »</a>
+      {% endif %}
+    </div>
+  {% else %}
+    <p class="no-reports">No archived reports available yet.</p>
+  {% endif %}
+
+</div>
+{% endblock %}

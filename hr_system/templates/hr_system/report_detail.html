@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% block title %}Report Detail - {{ report.name }}{% endblock %}
+
+{% block content %}
+<style>
+  /* Table styles (same as before) */
+  .report-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+    font-size: 14px;
+    font-family: Arial, sans-serif;
+  }
+
+  .report-table th {
+    background-color: #0b4ea2;
+    color: white;
+    text-align: left;
+    padding: 10px;
+    border: 1px solid #ccc;
+  }
+
+  .report-table td {
+    background-color: #ffffff;
+    padding: 8px;
+    border: 1px solid #ccc;
+    text-align: left;
+  }
+
+  /* Download button style */
+  .btn-download {
+    padding: 6px 12px;
+    font-size: 14px;
+    border-radius: 4px;
+    text-decoration: none;
+    font-weight: bold;
+    background-color: #ffffff;
+    color: #0b4ea2;
+    border: 1px solid #0b4ea2;
+    float: right;
+    margin-bottom: 15px;
+  }
+
+  /* Container for bottom buttons */
+  .button-container {
+    margin-top: 30px;
+    display: flex;
+    justify-content: flex-start;  /* Align buttons to the left */
+    gap: 10px;
+    max-width: 200px;              /* Limit container width */
+    margin-left: 0;                /* Align left with some margin */
+  }
+
+  /* Buttons for bottom navigation */
+  .btn-back {
+    padding: 8px 16px;
+    font-size: 14px;
+    border-radius: 4px;
+    text-decoration: none;
+    font-weight: bold;
+    background-color: #0b4ea2;
+    color: white;
+    border: none;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+    width: 100%;                  /* Make button fill container */
+  }
+
+  .btn-back:hover {
+    background-color: #083b7a;
+  }
+
+</style>
+
+<h1>Report: {{ report.name }}</h1>
+<p>Generated on: {{ report.generated_at|date:"Y-m-d H:i" }}</p>
+
+<!-- Download Button -->
+<a href="{% url 'hr_system:download_report' report.id %}" class="btn-download" title="Download report CSV">⬇️ Download Report</a>
+
+<table class="report-table">
+  <thead>
+    <tr>
+      <th>Username</th>
+      <th>Employee ID</th>
+      <th>Department</th>
+      <th>Applied Role</th>
+      <th>Written</th>
+      <th>Interview</th>
+      <th>Total</th>
+      <th>Status</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for emp in employees %}
+      <tr>
+        <td>{{ emp.username }}</td>
+        <td>{{ emp.employee_id }}</td>
+        <td>{{ emp.department }}</td>
+        <td>{{ emp.applied_role }}</td>
+        <td>{{ emp.written_test|default:"N/A" }}</td>
+        <td>{{ emp.interview|default:"N/A" }}</td>
+        <td>{{ emp.total_score|default:"N/A" }}</td>
+        <td>
+          {% if emp.written_test|default:0 >= 40 and emp.interview|default:0 >= 40 %}
+            ✅ Passed
+          {% else %}
+            ❌ Failed
+          {% endif %}
+        </td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="8">No employees archived in this report.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<!-- Bottom Button Container -->
+<div class="button-container">
+  <a href="{% url 'hr_system:report_history' %}" class="btn-back">← Back to Reports</a>
+</div>
+{% endblock %}

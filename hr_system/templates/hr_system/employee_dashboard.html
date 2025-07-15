@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Employee Dashboard{% endblock %}
+
+{% block content %}
+<style>
+  /* Main container for dashboard content, centered with padding */
+  .dashboard-container {
+    margin-top: 40px;
+    padding: 40px;
+    max-width: 1200px;
+    margin: 0 auto; /* center horizontally */
+    text-align: center; /* center text inside container */
+  }
+
+  /* Welcome message style: large and bold */
+  .welcome-text {
+    font-size: 32px;
+    font-weight: bold;
+    margin-bottom: 10px;
+  }
+
+  /* Info text about department and role */
+  .info-text {
+    color: #0645AD; /* blue shade */
+    margin-bottom: 30px;
+    font-size: 16px;
+  }
+
+  /* Row container for buttons, centered and spaced */
+  .button-row {
+    display: flex;
+    justify-content: center;
+    gap: 30px; /* space between buttons */
+    margin-bottom: 40px;
+    flex-wrap: wrap; /* wrap buttons on smaller screens */
+  }
+
+  /* Style for dashboard navigation buttons */
+  .dashboard-btn {
+    background-color: #8fc642; /* green */
+    color: white;
+    padding: 16px 24px;
+    border-radius: 20px; /* pill-shaped */
+    font-size: 16px;
+    font-weight: bold;
+    border: none;
+    width: 200px;
+    text-decoration: none;
+    display: inline-block;
+    transition: background-color 0.2s ease;
+  }
+
+  /* Hover effect for buttons */
+  .dashboard-btn:hover {
+    background-color: #74b9ff; /* light blue */
+  }
+
+  /* Container for top scorers box */
+  .top-scorers-box {
+    background-color: #ddd; /* light gray */
+    padding: 20px;
+    border-radius: 16px;
+    max-width: 800px;
+    margin: 0 auto; /* center horizontally */
+  }
+
+  /* Heading inside top scorers box */
+  .top-scorers-box h4 {
+    color: #1251a0; /* dark blue */
+    margin-bottom: 20px;
+    text-align: center;
+  }
+
+  /* List layout for top scorers */
+  .top-scorers-list {
+    display: flex;
+    justify-content: space-around; /* evenly spaced */
+    flex-wrap: wrap;
+    gap: 15px;
+    font-weight: bold;
+    font-size: 16px;
+    color: #333;
+  }
+
+  /* Warning text style for failure or alerts */
+  .warning-text {
+    color: red;
+    font-weight: bold;
+    margin-top: 10px;
+  }
+</style>
+
+<div class="dashboard-container">
+  {% if employee %}
+    <!-- Welcome user by full name or username if full name unavailable -->
+    <div class="welcome-text">
+      Welcome, {{ employee.user.get_full_name|default:employee.user.username }}
+    </div>
+
+    <!-- Show employee department and role -->
+    <div class="info-text">
+      <strong>
+        Department: {{ employee.department }}<br>
+        Applied Role: {{ employee.applied_role }}
+      </strong>
+    </div>
+
+    <!-- Button navigation for marks and results -->
+    <div class="button-row">
+      <a href="{% url 'hr_system:employee_written' %}" class="dashboard-btn">📝 Written Marks</a>
+      
+      {% if has_passed_written %}
+        <a href="{% url 'hr_system:employee_interview' %}" class="dashboard-btn">🎤 Interview Marks</a>
+        
+        {% if show_final_result_button %}
+          <a href="{% url 'hr_system:employee_final' %}" class="dashboard-btn">📊 Final Results</a>
+        {% else %}
+          <div class="warning-text">
+            <!-- Optionally show a message if final results unavailable -->
+          </div>
+        {% endif %}
+      {% else %}
+        <div class="warning-text">
+          You did not pass the written test. Interview and final results are unavailable.
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- Box showing top 3 scorers in employee's department -->
+    <div class="top-scorers-box">
+      <h4>Top 3 scorers in {{ employee.department }} Department:</h4>
+      {% if top_scorers %}
+        <div class="top-scorers-list">
+          {% for scorer in top_scorers %}
+            <div>
+              {{ scorer.employee.user.get_full_name|default:scorer.employee.user.username }}:
+              {{ scorer.total_score_value|floatformat:2 }}
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p>No marks available yet.</p>
+      {% endif %}
+    </div>
+
+  {% else %}
+    <!-- Show error message if employee profile missing -->
+    <p style="color: red; font-weight: bold;">
+      Employee profile not found. Please contact the administrator.
+    </p>
+  {% endif %}
+</div>
+{% endblock %}

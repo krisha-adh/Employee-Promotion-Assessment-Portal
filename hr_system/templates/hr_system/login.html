@@ -1,0 +1,140 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Login | Promotion Tracker</title>
+    
+    <!-- Link to external CSS file -->
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+    
+    <style>
+        /* Body styling for the login page */
+        body.login-body {
+            font-family: Arial, sans-serif;
+            background-color: #fff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-top: 125px; /* Space from top for the login box */
+        }
+
+        /* Header container holding logo at top-left */
+        .header {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            display: flex;
+            align-items: center;
+        }
+
+        /* Logo image size and margin */
+        .header img {
+            height: 75px;
+            margin-right: 10px;
+        }
+
+        /* Main login box container styling */
+        .login-container {
+            background-color: white;
+            padding: 50px 40px;
+            border-radius: 20px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            width: 350px;
+            text-align: left; /* Left-align text inside container */
+        }
+
+        /* Login heading style */
+        h2 {
+            text-align: center;
+            color: #174EA6;
+            font-weight: bold;
+            margin-bottom: 30px;
+        }
+
+        /* Label styling for inputs */
+        label {
+            display: block;
+            margin: 10px 0 5px;
+            font-weight: bold;
+        }
+
+        /* Text and password input fields style */
+        input[type="text"],
+        input[type="password"] {
+            width: 100%;
+            padding: 10px;
+            background-color: #e5e5e5;
+            border: none;
+            border-radius: 4px;
+            margin-bottom: 15px;
+        }
+
+        /* Styling for error or info messages */
+        .messages p {
+            padding: 10px;
+            background-color: #f8d7da; /* Light red background for errors */
+            color: #721c24; /* Dark red text */
+            border: 1px solid #f5c6cb;
+            border-radius: 4px;
+            margin-bottom: 10px;
+        }
+
+        /* Submit button styling */
+        button[type="submit"] {
+            background-color: #8BC53F;
+            color: black;
+            padding: 10px 20px;
+            width: 100%;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        /* Submit button hover effect */
+        button[type="submit"]:hover {
+            background-color: #78ad34;
+        }
+    </style>
+</head>
+<body class="login-body">
+
+    <!-- Logo and header at top-left corner -->
+    <div class="header">
+        <img src="{% static 'images/logo.webp' %}" alt="Bank Logo">
+    </div>
+
+    <!-- Login form container -->
+    <div class="login-container">
+        <h2>Login to Promotion Tracker</h2>
+
+        <!-- Show Django messages (e.g. errors) -->
+        {% if messages %}
+            <div class="messages">
+                {% for message in messages %}
+                    <p class="{{ message.tags }}">{{ message }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <!-- Login form -->
+        <form method="POST" action="{% url 'login' %}">
+            {% csrf_token %}
+            {{ form.non_field_errors }}
+
+            <!-- Username input -->
+            <label for="{{ form.username.id_for_label }}">Username</label>
+            {{ form.username }}
+
+            <!-- Password input -->
+            <label for="{{ form.password.id_for_label }}">Password</label>
+            {{ form.password }}
+
+            <!-- Submit button -->
+            <button type="submit">Login</button>
+        </form>
+    </div>
+
+</body>
+</html>

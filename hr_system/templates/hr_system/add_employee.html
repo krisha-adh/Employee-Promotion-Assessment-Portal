@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Add Employee{% endblock %}
+
+{% block content %}
+<style>
+  /* Container for the Add Employee form */
+  .add-employee-container {
+    max-width: 700px;
+    margin: 40px auto;
+    padding: 30px;
+    background: #ffffff;
+    border-radius: 16px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  }
+
+  /* Header styles */
+  .add-employee-container h2 {
+    text-align: center;
+    margin-bottom: 25px;
+    font-size: 24px;
+    color: #333;
+  }
+
+  /* Label styling */
+  .add-employee-container label {
+    font-weight: 600;
+    color: #333;
+  }
+
+  /* Input and select fields styling */
+  .add-employee-container input,
+  .add-employee-container select {
+    width: 100%;
+    padding: 10px;
+    margin-top: 6px;
+    margin-bottom: 16px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    box-sizing: border-box;
+    background: #fdfdfd;
+  }
+
+  /* Fieldset and legend styling for grouping form sections */
+  .add-employee-container fieldset {
+    border: none;
+    margin-bottom: 20px;
+    padding: 0;
+  }
+
+  .add-employee-container legend {
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 12px;
+    color: #2c3e50;
+  }
+
+  /* Primary and secondary button styles */
+  .btn-primary,
+  .btn-secondary {
+    width: 180px;
+    text-align: center;
+    background-color: #1251a0;
+    color: #ffffff;
+    padding: 10px 18px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: background-color 0.3s;
+    display: inline-block;
+    margin-top: 20px;
+    margin-right: 10px;
+  }
+
+  /* Hover effect for buttons */
+  .btn-primary:hover,
+  .btn-secondary:hover {
+    background-color: #092c64;
+  }
+
+  /* Informational box style */
+  .info-box {
+    background-color: #f1f8e9;
+    padding: 12px;
+    border-left: 4px solid #8BC53F;
+    font-size: 15px;
+    color: #333;
+    border-radius: 6px;
+    margin-bottom: 16px;
+  }
+
+  /* Success message style */
+  .message-success {
+    background-color: #dff0d8;
+    padding: 10px;
+    border-left: 4px solid #3c763d;
+    margin-bottom: 16px;
+    border-radius: 6px;
+    color: #3c763d;
+  }
+
+  /* Form group spacing */
+  .form-group {
+    margin-bottom: 16px;
+  }
+</style>
+
+<div class="add-employee-container">
+  <h2>➕ Add New Employee</h2>
+
+  <!-- Display Django messages for success or errors -->
+  {% if messages %}
+    {% for message in messages %}
+      <div class="message-success">{{ message }}</div>
+    {% endfor %}
+  {% endif %}
+
+  <!-- Form starts here, with CSRF protection -->
+  <form method="POST" novalidate>
+    {% csrf_token %}
+
+    <!-- User form fields grouped -->
+    <fieldset>
+      <legend>User Information</legend>
+      {{ user_form.as_p }}
+    </fieldset>
+
+    <!-- Employee profile fields grouped -->
+    <fieldset>
+      <legend>Employee Profile</legend>
+      {{ profile_form.as_p }}
+    </fieldset>
+
+    <!-- Additional field outside fieldsets -->
+    <div class="form-group">
+      <label for="id_promotion_role_applied">Promotion Role Applied For:</label>
+      {{ profile_form.promotion_role_applied }}
+    </div>
+
+    <!-- Inform users about the default password -->
+    <div class="info-box">
+      <strong>Note:</strong> Default password is <code>employee123</code>. Employees should change it after logging in.
+    </div>
+
+    <!-- Submit button -->
+    <button type="submit" class="btn-primary">➕ Add Employee</button>
+  </form>
+
+  <!-- Link to go back to dashboard -->
+  <a href="{% url 'hr_system:dashboard' %}" class="btn-secondary">← Back to Dashboard</a>
+</div>
+{% endblock %}

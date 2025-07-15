@@ -1,0 +1,417 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Employee Marks List{% endblock %}
+
+{% block content %}
+<style>
+  /* Page heading */
+  h1 {
+    text-align: left;
+    color: #0b4ea2;
+    margin: 30px 20px 10px;
+    font-size: 35px;
+  }
+
+  /* Filter section wrapper */
+  .filter-section {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 20px;
+    padding: 20px;
+    background-color: #f7f7f7;
+    border-radius: 10px;
+    margin: 10px 20px 20px;
+  }
+
+  /* Filters group */
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    align-items: center;
+    flex: 1;
+    min-width: 300px;
+  }
+
+  /* Input and select styles */
+  .filters input[type="text"],
+  .filters select {
+    padding: 8px;
+    font-size: 14px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    min-width: 160px; 
+  }
+
+  /* Filter buttons container */
+  .filter-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+  }
+
+  /* Filter buttons and links styles */
+  .filter-buttons button,
+  .filter-buttons a {
+    padding: 8px 14px;
+    font-size: 14px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 500;
+    text-decoration: none;
+    transition: background-color 0.2s ease;
+  }
+
+  /* Apply button */
+  .filter-buttons button {
+    background-color: #1251a0;
+    color: white;
+  }
+
+  .filter-buttons button:hover {
+    background-color: #09418a;
+  }
+
+  /* Reset button */
+  .filter-buttons .reset-btn {
+    background-color: #dc3545;
+    color: white;
+  }
+
+  .filter-buttons .reset-btn:hover {
+    background-color: #c82333;
+  }
+
+  /* Download button */
+  .filter-buttons .download-btn {
+    background-color: #1251a0;
+    color: white;
+  }
+
+  .filter-buttons .download-btn:hover {
+    background-color: #09418a;
+  }
+
+  /* Archive form styling */
+  .archive-form {
+    margin: 30px auto;
+    text-align: center;
+  }
+
+  .archive-form input {
+    padding: 8px 12px;
+    width: 250px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    margin-right: 10px;
+  }
+
+  .archive-form button {
+    background-color: #dc3545;
+    color: white;
+    padding: 8px 16px;
+    border: none;
+    border-radius: 5px;
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  .archive-form button:hover {
+    background-color: #c82333;
+  }
+
+  /* Message box styling */
+  .message {
+    background-color: #dff0d8;
+    padding: 12px;
+    border-left: 6px solid #3c763d;
+    max-width: 700px;
+    margin: 20px auto;
+    border-radius: 5px;
+    color: black;
+  }
+
+  /* Table styling */
+  table.marks-table {
+    width: 100%;
+    margin-top: 30px;
+    border-collapse: separate;
+    border-spacing: 0;
+    background-color: #ffffff;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    overflow: hidden;
+    color: black;
+    table-layout: fixed;
+    font-size: 14px;
+  }
+
+  table.marks-table thead {
+    background-color: #8BC53F;
+    color: white;
+  }
+
+  table.marks-table th,
+  table.marks-table td {
+    padding: 8px 10px;
+    text-align: center;
+    border-right: 1px solid #ddd;
+    border-bottom: 1px solid #ddd;
+    word-wrap: break-word;
+  }
+
+  table.marks-table th:last-child,
+  table.marks-table td:last-child {
+    border-right: none;
+  }
+
+  table.marks-table tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  table.marks-table th {
+    font-weight: 600;
+  }
+
+  table.marks-table tbody tr:nth-child(even) {
+    background-color: #f9f9f9;
+  }
+
+  table.marks-table tbody tr:hover {
+    background-color: #f1f1f1;
+  }
+
+  /* Actions column styling */
+  .actions {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: nowrap;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+
+  .actions a {
+    font-size: 13px;
+    padding: 1px 5px;
+    color: black;
+    text-decoration: none;
+  }
+
+  .actions a:hover {
+    text-decoration: underline;
+  }
+
+  /* Delete link styling */
+  .delete-link {
+    font-size: 16px;
+    color: red;
+    margin-left: 5px;
+    text-decoration: none;
+  }
+
+  .delete-link:hover {
+    color: darkred;
+  }
+
+  /* Pagination container */
+  .pagination {
+    text-align: center;
+    margin: 20px 0;
+    font-family: Arial, sans-serif;
+  }
+
+  /* Pagination links and spans */
+  .pagination a,
+  .pagination span {
+    display: inline-block;
+    margin: 0 5px;
+    padding: 8px 14px;
+    border-radius: 6px;
+    font-weight: 500;
+    font-size: 14px;
+    cursor: pointer;
+    text-decoration: none;
+    user-select: none;
+    transition: background-color 0.3s ease, color 0.3s ease;
+  }
+
+  .pagination a {
+    background-color: #1251a0;
+    color: white;
+  }
+
+  .pagination a:hover {
+    background-color: #09418a;
+  }
+
+  .pagination span {
+    background-color: #ccc;
+    color: #666;
+    cursor: default;
+  }
+</style>
+
+<h1>Employee Marks List 📋</h1>
+
+<!-- Filter form -->
+<form method="get" id="filters" class="filter-section">
+  <div class="filters">
+    <input
+      type="text"
+      name="search"
+      placeholder="Search by username..."
+      value="{{ request.GET.search }}"
+    />
+
+    <select name="department">
+      <option value="">All Departments</option>
+      {% for dept in departments %}
+        <option value="{{ dept }}" {% if request.GET.department == dept %}selected{% endif %}>
+          {{ dept }}
+        </option>
+      {% endfor %}
+    </select>
+
+    <select name="status">
+      <option value="">All Status</option>
+      <option value="pass" {% if request.GET.status == 'pass' %}selected{% endif %}>Passed</option>
+      <option value="fail" {% if request.GET.status == 'fail' %}selected{% endif %}>Failed</option>
+      <option value="pending" {% if request.GET.status == 'pending' %}selected{% endif %}>Pending</option>
+    </select>
+  </div>
+
+  <div class="filter-buttons">
+    <button type="submit">Apply</button>
+    <a href="{% url 'hr_system:employee_marks_list' %}" class="reset-btn">Reset</a>
+    <a
+      href="?search={{ request.GET.search }}&department={{ request.GET.department }}&status={{ request.GET.status }}&download=csv"
+      class="download-btn"
+    >⬇️ Download CSV</a>
+  </div>
+</form>
+
+<!-- Archive and delete form -->
+<form
+  method="post"
+  action="{% url 'hr_system:archive_and_delete_reports' %}"
+  onsubmit="return validateArchiveForm();"
+  class="archive-form"
+>
+  {% csrf_token %}
+  <input type="text" name="report_name" id="report_name" placeholder="Enter Report Name" required />
+  <button type="submit">🗄️ Archive and Delete</button>
+</form>
+
+<script>
+  function validateArchiveForm() {
+    const reportName = document.getElementById('report_name').value.trim();
+    if (!reportName) {
+      alert("Please enter a name for the report.");
+      return false;
+    }
+    return confirm("⚠️ This will archive all current employee records and reset the system. Are you sure?");
+  }
+</script>
+
+<!-- Messages -->
+{% if messages %}
+  {% for message in messages %}
+    <div class="message">{{ message }}</div>
+  {% endfor %}
+{% endif %}
+
+<!-- Employee marks table -->
+<table class="marks-table">
+  <thead>
+    <tr>
+      <th>Employee</th>
+      <th>ID</th>
+      <th>Department</th>
+      <th>Written</th>
+      <th>Status</th>
+      <th>Interview</th>
+      <th>Status</th>
+      <th>Total</th>
+      <th>Role</th>
+      <th>Overall</th>
+      <th>Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for employee in employees %}
+      <tr>
+        <td>{{ employee.user.username }}</td>
+        <td>{{ employee.employee_id }}</td>
+        <td>{{ employee.department }}</td>
+
+        {% if employee.marks %}
+          <td>{{ employee.marks.written_test|default:"-" }}</td>
+          <td>
+            {% if employee.written_status == "Pass" %}✅
+            {% elif employee.written_status == "Fail" %}❌
+            {% else %}⏳
+            {% endif %}
+          </td>
+          <td>{{ employee.marks.interview|default:"-" }}</td>
+          <td>
+            {% if employee.interview_status == "Pass" %}✅
+            {% elif employee.interview_status == "Fail" %}❌
+            {% else %}⏳
+            {% endif %}
+          </td>
+          <td>{{ employee.marks.total_score|default:"-" }}</td>
+          <td>{{ employee.applied_role }}</td>
+          <td>
+            {% if employee.has_passed is None %}⏳ Pending
+            {% elif employee.has_passed %}✅ Passed
+            {% else %}❌ Failed
+            {% endif %}
+          </td>
+        {% else %}
+          <td colspan="6">No Marks Yet</td>
+        {% endif %}
+
+        <td class="actions">
+          {% if employee.marks %}
+            <a href="{% url 'hr_system:update_written_marks' employee.id %}">📝</a>
+            <a href="{% url 'hr_system:update_interview_marks' employee.id %}">🎤</a>
+          {% else %}
+            <a href="{% url 'hr_system:add_written_marks' employee.id %}">➕ Written</a>
+            <a href="{% url 'hr_system:add_interview_marks' employee.id %}">➕ Interview</a>
+          {% endif %}
+          <a
+            href="{% url 'hr_system:delete_employee' employee.user.id %}"
+            onclick="return confirm('Are you sure you want to delete {{ employee.user.username }}?');"
+            class="delete-link"
+          >🗑️</a>
+        </td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="11">No employees found.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<!-- Pagination -->
+{% if page_obj.has_other_pages %}
+  <div class="pagination">
+    {% if page_obj.has_previous %}
+      <a href="?page={{ page_obj.previous_page_number }}">&laquo; Prev</a>
+    {% endif %}
+
+    <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+
+    {% if page_obj.has_next %}
+      <a href="?page={{ page_obj.next_page_number }}">Next &raquo;</a>
+    {% endif %}
+  </div>
+{% endif %}
+
+{% endblock %}

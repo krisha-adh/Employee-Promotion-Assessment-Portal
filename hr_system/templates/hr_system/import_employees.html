@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}Import Employees{% endblock %}
+
+{% block content %}
+<style>
+  /* Container for the import form, centered with padding and shadow */
+  .import-container {
+    max-width: 600px;
+    margin: 40px auto;
+    padding: 30px;
+    background: #ffffff;
+    border-radius: 10px;
+    box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
+  }
+
+  /* Heading style inside container */
+  .import-container h2 {
+    text-align: center;
+    color: #174EA6;
+    margin-bottom: 20px;
+  }
+
+  /* Form layout with vertical spacing */
+  .import-container form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  /* File input style */
+  .import-container input[type="file"] {
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+
+  /* Submit button styling */
+  .import-container button {
+    padding: 10px;
+    background-color: #174EA6;
+    color: #fff;
+    font-weight: bold;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+  }
+
+  /* Hover effect for submit button */
+  .import-container button:hover {
+    background-color: #0b3a7a;
+  }
+
+  /* Style for showing validation error messages */
+  .errorlist {
+    color: red;
+    list-style-type: none;
+    padding-left: 0;
+    margin-top: -10px;
+    margin-bottom: 10px;
+  }
+</style>
+
+<div class="import-container">
+  <h2>📥 Import Employees via CSV</h2>
+
+  <!-- Form to upload CSV file -->
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+
+    <!-- Show non-field errors if any -->
+    {{ form.non_field_errors }}
+
+    <!-- Label for the CSV file input -->
+    <label for="{{ form.csv_file.id_for_label }}">Choose CSV file (max 5MB):</label>
+
+    <!-- CSV file input field -->
+    {{ form.csv_file }}
+
+    <!-- Show validation errors for the file input -->
+    {% if form.csv_file.errors %}
+      <ul class="errorlist">
+        {% for error in form.csv_file.errors %}
+          <li>{{ error }}</li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+
+    <!-- Submit button -->
+    <button type="submit">Upload</button>
+  </form>
+</div>
+{% endblock %}

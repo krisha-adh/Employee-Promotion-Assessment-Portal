@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Update Marks{% endblock %}
+
+{% block content %}
+<style>
+  /* Main container styling */
+  .container {
+    max-width: 600px;
+    margin: 50px auto; /* Center horizontally with margin top and bottom */
+    padding: 30px;
+    background: #fdfdfd;
+    border-radius: 16px;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  }
+
+  /* Heading style inside container */
+  .container h2 {
+    font-size: 28px;
+    color: #2d3436;
+    margin-bottom: 30px;
+    text-align: center;
+  }
+
+  /* Form layout styling - vertical stack with gaps */
+  .marks-form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  /* Label styling for form fields */
+  .marks-form label {
+    font-weight: bold;
+    color: #2d3436;
+    margin-bottom: 6px;
+  }
+
+  /* Input fields and select box styling */
+  .marks-form input[type="number"],
+  .marks-form input[type="text"],
+  .marks-form select {
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    font-size: 16px;
+    width: 100%;
+    box-sizing: border-box; /* Include padding and border in width */
+  }
+
+  /* Common button styling */
+  .btn {
+    display: inline-block;
+    padding: 10px 20px;
+    font-weight: bold;
+    border-radius: 8px;
+    text-decoration: none;
+    text-align: center;
+    cursor: pointer;
+  }
+
+  /* Primary button for Save */
+  .btn-primary {
+    background-color: #1251a0;
+    color: white;
+    border: none;
+    transition: background-color 0.2s ease;
+  }
+
+  /* Hover effect for primary button */
+  .btn-primary:hover {
+    background-color: #74b9ff;
+  }
+
+  /* Secondary button style for Back link */
+  .btn-secondary {
+    background-color: #7e8589;
+    color: white;
+    transition: background-color 0.2s ease;
+  }
+
+  /* Hover effect for secondary button */
+  .btn-secondary:hover {
+    background-color: #04f68d;
+  }
+
+  /* Margin top for Back button to separate from form */
+  p a.btn-secondary {
+    margin-top: 20px;
+    display: inline-block;
+  }
+</style>
+
+<!-- Main container wrapping the form -->
+<div class="container">
+  <!-- Page heading showing type of marks and employee username dynamically -->
+  <h2>Update {{ mark_type }} Marks for {{ employee.user.username }}</h2>
+
+  <!-- Marks update form -->
+  <form method="POST" class="marks-form">
+    {% csrf_token %}  <!-- CSRF protection token for security -->
+
+    <!-- Render form fields as paragraphs -->
+    {{ form.as_p }}
+
+    <!-- Submit button to save the marks -->
+    <button type="submit" class="btn btn-primary">💾 Save Marks</button>
+  </form>
+
+  <!-- Back link styled as secondary button -->
+  <p>
+    <a href="{% url 'hr_system:employee_marks_list' %}" class="btn btn-secondary">← Back to Employee List</a>
+  </p>
+</div>
+
+<!-- Additional form group outside main container for promotion role applied -->
+<div class="form-group">
+  <label for="id_promotion_role_applied">Promotion Role Applied For:</label>
+  {{ profile_form.promotion_role_applied }}
+</div>
+{% endblock %}

@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Final Status{% endblock %}
+
+{% block content %}
+<style>
+  /* Container styling for the final evaluation box */
+  .final-evaluation-container {
+    max-width: 800px;
+    margin: 40px auto;
+    padding: 30px;
+    background: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    font-family: Arial, sans-serif;
+  }
+
+  /* Title styling */
+  .final-evaluation-container h2 {
+    text-align: center;
+    margin-bottom: 20px;
+  }
+
+  /* List style reset and font size */
+  .final-evaluation-container ul {
+    list-style: none;
+    padding: 0;
+    font-size: 16px;
+  }
+
+  /* Spacing between list items */
+  .final-evaluation-container li {
+    margin-bottom: 10px;
+  }
+
+  /* Passed status text */
+  .status-passed {
+    color: green;
+    font-weight: bold;
+  }
+
+  /* Failed status text */
+  .status-failed {
+    color: red;
+    font-weight: bold;
+  }
+
+  /* Message when marks are not available */
+  .no-marks-message {
+    color: #666;
+    font-size: 16px;
+  }
+</style>
+
+<div class="final-evaluation-container">
+  <h2>Final Evaluation</h2>
+
+  {% if marks %}
+    <ul>
+      <li>
+        <strong>Total Score:</strong> 
+        {{ marks.written_test|default:0|add:marks.interview|default:0 }}
+      </li>
+      <li>
+        <strong>Status:</strong>
+        {% if marks.written_test >= 40 and marks.interview >= 40 %}
+          <span class="status-passed">✅ Passed</span>
+        {% else %}
+          <span class="status-failed">❌ Failed</span>
+        {% endif %}
+      </li>
+    </ul>
+  {% else %}
+    <p class="no-marks-message">Your final marks have not been added yet.</p>
+  {% endif %}
+</div>
+{% endblock %}

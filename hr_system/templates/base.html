@@ -1,0 +1,171 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <title>{% block title %}HR Portal{% endblock %}</title>
+    
+    <!-- Main CSS file -->
+    <link rel="stylesheet" href="{% static 'css/style.css' %}" />
+
+    <!-- Inline styles for header, nav, alerts -->
+    <style>
+        /* Body & general layout */
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #ffffff;
+        }
+
+        /* Header layout and styles */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 2rem;
+            background-color: white;
+            border-bottom: 4px solid #1251a0;
+        }
+
+        /* Logo image size */
+        .header-left img.logo {
+            height: 60px;
+        }
+
+        /* Header center title styling */
+        .header-center h1 {
+            margin: 0;
+            color: #1251a0;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        /* Navigation bar container */
+        nav {
+            background-color: #1251a0;
+            padding: 0.5rem 2rem;
+        }
+
+        /* Navigation list - horizontal flex layout */
+        nav ul {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+            align-items: center;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        /* Navigation links styling */
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+            padding: 6px 10px;
+            border-radius: 5px;
+            transition: background 0.2s ease;
+        }
+
+        /* Hover effect for nav links */
+        nav a:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+
+        /* Logout button style matches nav links */
+        .logout-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            padding: 6px 10px;
+            font-size: 1rem;
+            font-family: inherit;
+            transition: background 0.2s ease;
+        }
+
+        .logout-btn:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+            border-radius: 5px;
+        }
+
+        /* Main content container */
+        main {
+            padding: 2rem;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        /* Alert message box */
+        .alert {
+            padding: 10px 15px;
+            margin-bottom: 15px;
+            background-color: #dff0d8;
+            color: #3c763d;
+            border-radius: 5px;
+            border: 1px solid #d6e9c6;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Header section with logo and title -->
+    <header>
+        <div class="header-left">
+            <img src="{% static 'images/logo.webp' %}" alt="Company Logo" class="logo" />
+        </div>
+        <div class="header-center">
+            <h1>Promotion Tracker</h1>
+        </div>
+    </header>
+
+    <!-- Navigation menu -->
+    <nav>
+        <ul>
+            <li><a href="{% url 'hr_system:employee_dashboard' %}">🏠 Dashboard</a></li>
+
+            <!-- Show admin links only if user is staff -->
+            {% if request.user.is_staff %}
+                <li><a href="{% url 'hr_system:add_employee' %}">➕ Add Employee</a></li>
+                <li><a href="{% url 'hr_system:employee_marks_list' %}">📊 View Marks</a></li>
+                <li><a href="{% url 'hr_system:import_employees' %}">📥 Import CSV</a></li>
+                <li><a href="{% url 'hr_system:report_history' %}">📁 Report History</a></li>
+
+                <!-- Show superuser-only links -->
+                {% if request.user.is_superuser %}
+                    <li><a href="{% url 'hr_system:add_admin_user' %}">👑 Add Admin</a></li>
+                    <li><a href="{% url 'hr_system:admin_list' %}">👥 Manage Users</a></li>
+                {% endif %}
+            {% endif %}
+
+            <!-- Change password and logout options always available -->
+            <li><a href="{% url 'hr_system:change_password' %}">🔒 Change Password</a></li>
+
+            <li>
+                <form method="POST" action="{% url 'logout' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="logout-btn">🚪 Logout</button>
+                </form>
+            </li>
+        </ul>
+    </nav>
+
+    <!-- Main content area; blocks for extra class and content -->
+    <main class="{% block main_class %}{% endblock %}">
+        {% block content %}
+            <!-- Display Django messages -->
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endblock %}
+    </main>
+
+</body>
+
+</html>
